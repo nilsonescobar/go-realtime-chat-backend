@@ -1,0 +1,58 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+main
+realtime-chat
+go-realtime-chat-backend
+
+# Go
+*.test
+*.out
+vendor/
+go.work
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker
+.dockerignore
+
+# Coverage
+coverage.txt
+coverage.html
+*.coverprofile
+
+# Build
+build/
+dist/
+bin/
+
+# OS
+Thumbs.db
