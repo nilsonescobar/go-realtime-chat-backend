@@ -135,10 +135,20 @@ func (d *Database) GetUserConversations(userID int64) ([]map[string]interface{},
 		SELECT DISTINCT ON (c.id) 
 			c.id, 
 			c.type, 
-			COALESCE(p.first_name || ' ' || COALESCE(p.last_name, ''), u.email) as name,
+			COALESCE(p.first_name || ' ' || p.last_name, u.username, u.email, 'Usuario Desconocido') as name,
 			COALESCE(p.profile_picture, '') as profile_picture, 
 			COALESCE(m.content, '') as content, 
-			m.created_at
+			m.created_at,
+			(
+				SELECT COUNT(*) 
+				FROM messages msg
+				WHERE msg.conversation_id = c.id 
+				AND msg.user_id != $1
+				AND NOT EXISTS (
+					SELECT 1 FROM read_receipts rr 
+					WHERE rr.message_id = msg.id AND rr.user_id = $1
+				)
+			) as unread_count
 		FROM conversations c
 		JOIN conversation_participants cp ON c.id = cp.conversation_id
 		LEFT JOIN conversation_participants cp2 ON c.id = cp2.conversation_id AND cp2.user_id != $1
@@ -163,9 +173,9 @@ func (d *Database) GetUserConversations(userID int64) ([]map[string]interface{},
 		var id int64
 		var cType, name, pic, content string
 		var createdAt sql.NullTime
+		var unreadCount int
 
-		err := rows.Scan(&id, &cType, &name, &pic, &content, &createdAt)
-		if err != nil {
+		if err := rows.Scan(&id, &cType, &name, &pic, &content, &createdAt, &unreadCount); err != nil {
 			continue
 		}
 
@@ -176,6 +186,7 @@ func (d *Database) GetUserConversations(userID int64) ([]map[string]interface{},
 			"avatar":       pic,
 			"last_message": content,
 			"timestamp":    nil,
+			"unread_count": unreadCount,
 		}
 
 		if createdAt.Valid {

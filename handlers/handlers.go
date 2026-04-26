@@ -72,11 +72,13 @@ func (h *Handler) CreateConversation(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) GetConversations(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(userIDKey).(int64)
+
 	chats, err := h.db.GetUserConversations(userID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(chats)
 }
